@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "source": {
+      "title": "Where devices come from",
+      "none": "Off",
+      "client": "Connect to my MQTT broker",
+      "broker": "Be the broker: producers connect to this Homey"
+    },
+    "client": {
+      "url": "Broker address",
+      "tls": "An address alone uses mqtt:// on port 1883. For TLS, start it with mqtts://."
+    },
+    "broker": {
+      "host": "Address (0.0.0.0 for all)",
+      "port": "Port (1024 or higher)",
+      "note": "Point your producers at this Homey's address and port. Without a username, anyone on your network may connect. What producers keep retained here is lost when the app restarts; they publish it again when they reconnect."
+    },
+    "auth": {
+      "username": "Username",
+      "password": "Password",
+      "stored": "A password is stored: leave it empty to keep it."
+    },
+    "prefixes": {
+      "title": "Topic prefixes, one per line",
+      "note": "For example il, or il/tuya and il/thinq when each producer has its own, as in Home Assistant. One may not lie under another (il with il/tuya). A device belongs to its prefix: changing the prefix makes it a new device."
+    },
+    "save": "Save",
+    "status": {
+      "off": "Off",
+      "clientConnected": "Broker __url__: connected",
+      "clientNotConnected": "Broker __url__: not connected",
+      "broker": "Broker on __host__:__port__, __clients__ client(s)",
+      "brokerStopped": "Broker not running",
+      "devices": "Devices: __devices__"
+    },
+    "try": {
+      "title": "Try it by hand",
+      "note": "These commands play a demo lamp with mosquitto_pub and mosquitto_sub on the saved connection. Run them on a computer on your network, then add the lamp in Homey. A real producer does the same.",
+      "register": "1. Register the lamp: its descriptor, retained",
+      "report": "2. Report its state: Homey shows each value",
+      "control": "3. Watch commands: switch or dim the lamp in Homey; answer by reporting the new state as in step 2",
+      "remove": "4. Remove: the values first, then the descriptor"
+    }
+  },
+  "pair": {
+    "notConfigured": "Set up where devices come from on the app's settings page first.",
+    "none": "No devices yet. Check the connection and topic prefixes on the app's settings page, and that your producers are running."
+  }
+}

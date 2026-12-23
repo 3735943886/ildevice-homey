@@ -1,0 +1,11 @@
+node_modules
+.homeybuild
+dist
+__pycache__
+
+# Local only: not in the public repository
+PLAN.md
+spike/
+testapp/
+tools/ilsim/
+tools/images.sh

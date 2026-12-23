@@ -1,0 +1,99 @@
+{
+  "id": "dev.ildevice.mqtt",
+  "version": "0.0.8",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "IL Device"
+  },
+  "description": {
+    "en": "Devices that describe themselves, at home in Homey",
+    "ko": "스스로를 설명하는 기기를 Homey에서 그대로"
+  },
+  "category": [
+    "tools"
+  ],
+  "tags": {
+    "en": [
+      "mqtt",
+      "ildevice",
+      "il",
+      "broker",
+      "descriptor",
+      "diy"
+    ],
+    "ko": [
+      "mqtt",
+      "ildevice",
+      "il",
+      "브로커",
+      "기기",
+      "diy"
+    ]
+  },
+  "brandColor": "#4f46e5",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "permissions": [],
+  "author": {
+    "name": "ildevice"
+  },
+  "homepage": "https://github.com/3735943886/ildevice",
+  "support": "https://github.com/3735943886/ildevice/issues",
+  "bugs": {
+    "url": "https://github.com/3735943886/ildevice/issues"
+  },
+  "source": "https://github.com/3735943886/ildevice-homey",
+  "license": "GPL-2.0-or-later",
+  "api": {
+    "status": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "configure": {
+      "method": "PUT",
+      "path": "/connection"
+    }
+  },
+  "drivers": [
+    {
+      "id": "il",
+      "name": {
+        "en": "IL device",
+        "ko": "IL 기기"
+      },
+      "class": "other",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "capabilities": [],
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "images": {
+        "small": "/drivers/il/assets/images/small.png",
+        "large": "/drivers/il/assets/images/large.png",
+        "xlarge": "/drivers/il/assets/images/xlarge.png"
+      }
+    }
+  ]
+}

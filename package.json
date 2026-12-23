@@ -1,0 +1,63 @@
+{
+  "name": "ildevice-homey",
+  "version": "0.0.0",
+  "private": true,
+  "description": "IL device descriptors to Homey devices",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./homey": {
+      "types": "./dist/homey/index.d.ts",
+      "default": "./dist/homey/index.js"
+    },
+    "./capabilities/*": "./capabilities/*",
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "default": "./dist/runtime/index.js"
+    },
+    "./mqtt": {
+      "types": "./dist/mqtt/index.d.ts",
+      "default": "./dist/mqtt/index.js"
+    },
+    "./flow.json": "./flow/flow.json"
+  },
+  "files": [
+    "dist",
+    "capabilities",
+    "flow"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "ildevice": {
+    "commit": "13b2d0173a00a8eaacb84c05998b3d737a17a291"
+  },
+  "peerDependencies": {
+    "aedes": "~1.3.0",
+    "mqtt": "^5.17.0"
+  },
+  "peerDependenciesMeta": {
+    "aedes": {
+      "optional": true
+    },
+    "mqtt": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "aedes": "~1.3.0",
+    "homey-lib": "^2.54.0",
+    "mqtt": "^5.17.0",
+    "typescript": "^7.0.2"
+  }
+}

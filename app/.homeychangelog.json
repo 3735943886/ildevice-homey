@@ -1,0 +1,24 @@
+{
+  "0.0.3": {
+    "en": "Supports Homey Pro 12.0 and later."
+  },
+  "0.0.4": {
+    "en": "Saving the connection works again, and a saved connection opens when the app starts; the settings page without a second title."
+  },
+  "0.0.5": {
+    "en": "Named IL Device; the settings page in English and Korean, by the Homey's language.",
+    "ko": "이름을 IL Device로 바꿈. 설정 화면을 Homey 언어에 따라 영어와 한국어로 표시."
+  },
+  "0.0.6": {
+    "en": "A battery reported as a level warns of a low battery; locks that are unlocked or locked by a command; an event's data (who unlocked, with what) as a Flow token.",
+    "ko": "단계로 보고되는 배터리도 저배터리 경고를 띄움. 명령으로 잠그거나 여는 도어락 지원. 이벤트의 데이터(누가, 무엇으로 열었는지)를 Flow 토큰으로 제공."
+  },
+  "0.0.7": {
+    "en": "Try it by hand: the settings page shows commands that play a demo lamp over MQTT. Pairing says what to set up when no device has arrived. New store images and text.",
+    "ko": "직접 해 보기: 설정 화면에 MQTT로 데모 조명을 흉내 내는 명령을 보여 줌. 기기가 없을 때 페어링 화면에서 무엇을 설정할지 안내. 스토어 이미지와 설명을 새로 바꿈."
+  },
+  "0.0.8": {
+    "en": "Properties and states named in English and Korean, from the ildevice-translations catalog, by the Homey's language. A property that is off by default is left off the device; its Flow cards remain. An appliance with a cycle (washer, dryer and the like) shows as on only while it runs. A target humidity shows as a percentage. A broker's address may be given without mqtt://. The settings page fits the width of a phone. The app is now GPL-2.0-or-later, with its source published.",
+    "ko": "속성과 상태 이름을 ildevice-translations 카탈로그에서 가져와 Homey 언어에 따라 영어와 한국어로 표시. 기본으로 꺼진 속성은 기기에 넣지 않고 Flow 카드에만 둠. 세탁기·건조기처럼 코스로 동작하는 기기는 동작 중일 때만 켜진 것으로 표시. 희망 습도를 퍼센트로 제대로 표시. 브로커 주소를 mqtt:// 없이 써도 됨. 설정 화면이 휴대폰 폭에 맞게 표시됨. 앱 라이선스를 GPL-2.0-or-later로 바꾸고 소스를 공개."
+  }
+}

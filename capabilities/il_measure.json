@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Measurement",
+    "ko": "측정값"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

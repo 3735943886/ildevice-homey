@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "source": {
+      "title": "기기를 가져올 곳",
+      "none": "끄기",
+      "client": "내 MQTT 브로커에 접속",
+      "broker": "브로커 역할: 생산자가 이 Homey에 접속"
+    },
+    "client": {
+      "url": "브로커 주소",
+      "tls": "주소만 쓰면 mqtt://, 포트 1883으로 연결합니다. TLS는 mqtts://로 시작하세요."
+    },
+    "broker": {
+      "host": "주소 (0.0.0.0은 전체)",
+      "port": "포트 (1024 이상)",
+      "note": "생산자가 이 Homey의 주소와 포트로 접속하게 하세요. 사용자 이름이 없으면 네트워크의 누구나 접속할 수 있습니다. 생산자가 여기 retained로 남긴 값은 앱이 다시 시작하면 사라지고, 생산자가 다시 접속할 때 다시 보냅니다."
+    },
+    "auth": {
+      "username": "사용자 이름",
+      "password": "비밀번호",
+      "stored": "저장된 비밀번호가 있습니다. 그대로 두려면 비워 두세요."
+    },
+    "prefixes": {
+      "title": "토픽 접두사 (한 줄에 하나)",
+      "note": "예: il, 또는 생산자마다 따로 쓰면 il/tuya와 il/thinq (Home Assistant와 같이). 한 접두사가 다른 접두사 아래에 있으면 안 됩니다(il과 il/tuya). 기기는 접두사에 속하므로, 접두사를 바꾸면 새 기기가 됩니다."
+    },
+    "save": "저장",
+    "status": {
+      "off": "꺼짐",
+      "clientConnected": "브로커 __url__: 연결됨",
+      "clientNotConnected": "브로커 __url__: 연결 안 됨",
+      "broker": "브로커 __host__:__port__, 클라이언트 __clients__개",
+      "brokerStopped": "브로커가 실행 중이 아님",
+      "devices": "기기: __devices__개"
+    },
+    "try": {
+      "title": "직접 해 보기",
+      "note": "저장된 연결로 mosquitto_pub와 mosquitto_sub를 써서 데모 조명을 흉내 내는 명령입니다. 같은 네트워크의 컴퓨터에서 실행한 뒤 Homey에서 조명을 추가하세요. 실제 생산자도 똑같이 동작합니다.",
+      "register": "1. 조명 등록: descriptor를 retained로 발행",
+      "report": "2. 상태 보고: Homey가 각 값을 보여 줌",
+      "control": "3. 명령 보기: Homey에서 켜거나 밝기를 바꾸면 여기에 찍힘. 2단계처럼 새 상태를 보고해서 응답",
+      "remove": "4. 삭제: 값을 먼저 지우고 descriptor를 지움"
+    }
+  },
+  "pair": {
+    "notConfigured": "먼저 앱 설정 화면에서 기기를 어디서 받을지 정하세요.",
+    "none": "아직 기기가 없습니다. 앱 설정 화면에서 연결과 토픽 prefix를 확인하고, 생산자가 실행 중인지 확인하세요."
+  }
+}

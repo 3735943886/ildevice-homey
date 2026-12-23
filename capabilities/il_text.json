@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Text",
+    "ko": "텍스트"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

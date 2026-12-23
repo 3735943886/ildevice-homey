@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960">
+  <defs>
+    <mask id="ports">
+      <rect width="960" height="960" fill="#fff"/>
+      <circle cx="250" cy="560" r="34" fill="#000"/>
+      <circle cx="370" cy="560" r="34" fill="#000"/>
+      <circle cx="490" cy="560" r="34" fill="#000"/>
+      <rect x="600" y="515" width="170" height="90" rx="45" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="60" y="380" width="840" height="360" rx="100" fill="#000" mask="url(#ports)"/>
+  <g fill="none" stroke="#000" stroke-width="56" stroke-linecap="round">
+    <path d="M330 250 Q480 130 630 250"/>
+    <path d="M400 320 Q480 255 560 320"/>
+  </g>
+</svg>

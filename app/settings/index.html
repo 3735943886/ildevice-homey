@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>fieldset { min-width: 0; } p, pre { overflow-wrap: anywhere; } pre { white-space: pre-wrap; word-break: break-all; } .mode { display: none; } .mode.on { display: block; }</style>
+</head>
+<body>
+  <!-- Text is in /locales by key (data-i18n), in the Homey's language. -->
+  <pre id="status"></pre>
+  <fieldset>
+    <legend data-i18n="source.title"></legend>
+    <p><label><input type="radio" name="mode" value="none"> <span data-i18n="source.none"></span></label></p>
+    <p><label><input type="radio" name="mode" value="client"> <span data-i18n="source.client"></span></label></p>
+    <p><label><input type="radio" name="mode" value="broker"> <span data-i18n="source.broker"></span></label></p>
+    <div class="mode" id="client">
+      <p><label><span data-i18n="client.url"></span> <input type="text" id="url" placeholder="192.168.1.10"></label></p>
+      <p data-i18n="client.tls"></p>
+    </div>
+    <div class="mode" id="broker">
+      <p><label><span data-i18n="broker.host"></span> <input type="text" id="host"></label></p>
+      <p><label><span data-i18n="broker.port"></span> <input type="number" id="port" min="1024" max="65535"></label></p>
+      <p data-i18n="broker.note"></p>
+    </div>
+    <p><label><span data-i18n="auth.username"></span> <input type="text" id="username" autocomplete="off"></label></p>
+    <p><label><span data-i18n="auth.password"></span> <input type="password" id="password" autocomplete="new-password"></label></p>
+    <p id="passwordNote"></p>
+    <p><label><span data-i18n="prefixes.title"></span><br><textarea id="prefixes" rows="3" style="width:100%"></textarea></label></p>
+    <p data-i18n="prefixes.note"></p>
+    <button id="save" class="homey-button-primary" data-i18n="save"></button>
+  </fieldset>
+  <fieldset id="try" class="mode">
+    <legend data-i18n="try.title"></legend>
+    <p data-i18n="try.note"></p>
+    <pre id="commands" style="user-select:all"></pre>
+    <p>https://github.com/3735943886/ildevice/blob/master/examples/mqtt-quickstart.md</p>
+  </fieldset>
+  <script>
+    const field = (id) => document.getElementById(id);
+    let t = (key) => key;
+    const mode = () => document.querySelector('input[name=mode]:checked')?.value ?? 'none';
+    function showMode() {
+      for (const id of ['client', 'broker']) field(id).classList.toggle('on', mode() === id);
+    }
+    function show(status) {
+      const { connection: c, link } = status;
+      const where = c.mode === 'client' ? t(link.connected ? 'status.clientConnected' : 'status.clientNotConnected', { url: c.url })
+        : c.mode === 'broker' ? (link.connected ? t('status.broker', { host: c.host, port: c.port, clients: link.clients }) : t('status.brokerStopped'))
+          : t('status.off');
+      field('status').textContent = [where + (link.error ? ` (${link.error})` : ''), t('status.devices', { devices: status.devices })].join('\n');
+      document.querySelector(`input[name=mode][value=${c.mode}]`).checked = true;
+      field('url').value = c.url ?? '';
+      field('host').value = c.host ?? '0.0.0.0';
+      field('port').value = c.port ?? 1883;
+      field('username').value = c.username ?? '';
+      field('password').value = '';
+      field('passwordNote').textContent = c.hasPassword ? t('auth.stored') : '';
+      field('prefixes').value = (c.prefixes ?? ['il']).join('\n');
+      field('commands').textContent = commands(status);
+      field('try').classList.toggle('on', c.mode !== 'none');
+      showMode();
+    }
+    /** A demo lamp played by hand with mosquitto, for the saved connection (examples/mqtt-quickstart.md). */
+    function commands({ connection: c, address }) {
+      let host = c.host;
+      let port = c.port;
+      if (c.mode === 'client') {
+        try {
+          const url = new URL(c.url);
+          host = url.hostname;
+          port = url.port || (url.protocol === 'mqtt:' || url.protocol === 'tcp:' ? 1883 : 8883);
+        } catch { /* shown as saved */ }
+      } else if (host === '0.0.0.0' || host === '::') {
+        host = address ?? '<homey>';
+      }
+      // Unquoted: quotes inside $B would reach mosquitto as part of the name.
+      const login = c.username ? ` -u ${c.username} -P <password>` : '';
+      const prefix = (c.prefixes ?? ['il'])[0];
+      const lamp = JSON.stringify({
+        il: 0, id: 'demo-lamp', source: 'demo', kind: 'light', label: 'Demo lamp',
+        props: {
+          available: { type: 'binary', role: 'available' },
+          power: { type: 'binary', rw: true, role: 'on' },
+          brightness: { type: 'number', rw: true, role: 'brightness', unit: '%', min: 1, max: 100 },
+        },
+      });
+      return [
+        `B="-h ${host} -p ${port}${login}"`,
+        `P=${prefix}`,
+        `# ${t('try.register')}`,
+        `mosquitto_pub $B -r -q 1 -t $P/demo-lamp -m '${lamp}'`,
+        `# ${t('try.report')}`,
+        'mosquitto_pub $B -r -q 1 -t $P/demo-lamp/available -m true',
+        'mosquitto_pub $B -r -q 1 -t $P/demo-lamp/power -m true',
+        'mosquitto_pub $B -r -q 1 -t $P/demo-lamp/brightness -m 40',
+        `# ${t('try.control')}`,
+        'mosquitto_sub $B -v -t "$P/demo-lamp/+/set"',
+        `# ${t('try.remove')}`,
+        'for prop in available power brightness; do mosquitto_pub $B -r -q 1 -t $P/demo-lamp/$prop -n; done',
+        'mosquitto_pub $B -r -q 1 -t $P/demo-lamp -n',
+      ].join('\n');
+    }
+    function onHomeyReady(Homey) {
+      t = (key, tokens) => Homey.__(`settings.${key}`, tokens);
+      for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
+      Homey.ready();
+      const refresh = () => Homey.api('GET', '/status', null, (error, status) => (error ? Homey.alert(error.message) : show(status)));
+      refresh();
+      for (const input of document.querySelectorAll('input[name=mode]')) input.addEventListener('change', showMode);
+      field('save').addEventListener('click', () => {
+        const body = {
+          mode: mode(), url: field('url').value, host: field('host').value, port: Number(field('port').value),
+          username: field('username').value, password: field('password').value, prefixes: field('prefixes').value,
+        };
+        Homey.api('PUT', '/connection', body, (error, status) => {
+          if (error) Homey.alert(error.message);
+          if (status) show(status); else refresh();
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Option",
+    "ko": "선택"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "-",
+      "title": {
+        "en": "-"
+      }
+    }
+  ]
+}

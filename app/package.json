@@ -1,0 +1,7 @@
+{
+  "name": "ildevice-mqtt-app",
+  "version": "0.0.1",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "main": "app.js"
+}

@@ -1,0 +1,231 @@
+{
+  "triggers": [
+    {
+      "id": "il_changed",
+      "title": {
+        "en": "A property changed",
+        "ko": "속성이 바뀜"
+      },
+      "titleFormatted": {
+        "en": "[[property]] changed",
+        "ko": "[[property]] 값이 바뀜"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "string",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "example": {
+            "en": "on"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_event",
+      "title": {
+        "en": "An event happened",
+        "ko": "이벤트가 발생함"
+      },
+      "titleFormatted": {
+        "en": "[[event]]: [[kind]]",
+        "ko": "[[event]]: [[kind]]"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "event",
+          "title": {
+            "en": "Event",
+            "ko": "이벤트"
+          },
+          "placeholder": {
+            "en": "Event",
+            "ko": "이벤트"
+          }
+        },
+        {
+          "type": "autocomplete",
+          "name": "kind",
+          "title": {
+            "en": "Kind",
+            "ko": "종류"
+          },
+          "placeholder": {
+            "en": "Kind",
+            "ko": "종류"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "kind",
+          "type": "string",
+          "title": {
+            "en": "Kind",
+            "ko": "종류"
+          },
+          "example": {
+            "en": "single"
+          }
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "title": {
+            "en": "Data",
+            "ko": "데이터"
+          },
+          "example": {
+            "en": "{\"method\":\"fingerprint\",\"user\":\"Mum\"}"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "il_is",
+      "title": {
+        "en": "A property !{{is|isn't}} a value",
+        "ko": "속성 값이 !{{같음|같지 않음}}"
+      },
+      "titleFormatted": {
+        "en": "[[property]] !{{is|isn't}} [[value]]",
+        "ko": "[[property]] 값이 [[value]]와 !{{같음|같지 않음}}"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "text",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          }
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "il_set",
+      "title": {
+        "en": "Set a property",
+        "ko": "속성 설정"
+      },
+      "titleFormatted": {
+        "en": "Set [[property]] to [[value]]",
+        "ko": "[[property]]을(를) [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "text",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_press",
+      "title": {
+        "en": "Press a button",
+        "ko": "버튼 누르기"
+      },
+      "titleFormatted": {
+        "en": "Press [[property]]",
+        "ko": "[[property]] 누르기"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Button",
+            "ko": "버튼"
+          },
+          "placeholder": {
+            "en": "Button",
+            "ko": "버튼"
+          }
+        }
+      ]
+    }
+  ]
+}
