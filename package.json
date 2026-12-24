@@ -56,7 +56,7 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "aedes": "~2.1.0",
-    "homey-lib": "^2.54.0",
+    "homey-lib": "^2.56.0",
     "mqtt": "^5.18.0",
     "typescript": "^7.1.2"
   }
