@@ -37,7 +37,7 @@
     "commit": "13b2d0173a00a8eaacb84c05998b3d737a17a291"
   },
   "peerDependencies": {
-    "aedes": "~1.3.0",
+    "aedes": "~2.1.0",
     "mqtt": "^5.18.0"
   },
   "peerDependenciesMeta": {
@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
-    "aedes": "~1.3.0",
+    "aedes": "~2.1.0",
     "homey-lib": "^2.54.0",
     "mqtt": "^5.18.0",
     "typescript": "^7.0.2"
