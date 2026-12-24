@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CommandError, composites, DescriptorError, IlModel, parseDescriptor, TopicMapping, type Message } from '../src/core/index.ts';
+import { checkCommand, CommandError, composites, DescriptorError, IlModel, parseDescriptor, TopicMapping, type Message } from '../src/core/index.ts';
 
 const DOC = {
   il: 0, id: 'd1', source: 'prod', kind: 'light', label: 'Lamp',
@@ -222,4 +222,12 @@ test('fields of the wrong shape are ignored, an unreadable requires is never sat
   model.receive({ msg: 'descriptor', descriptor: { il: 0, id: 'd', props: { f: { type: 'trigger', requires: { prop: 'a' } } } } });
   assert.throws(() => model.command('d', 'f'), (error: CommandError) => error.code === 'requires_unmet');
   assert.deepEqual(composites(desc), []);
+});
+
+test('a long number-like command value is checked in linear time', () => {
+  const desc = parseDescriptor({ il: 0, id: 'd', props: { n: { type: 'number', rw: true } } });
+  const started = Date.now();
+  assert.deepEqual(checkCommand(desc, new Map(), 'n', `9${'99'.repeat(100_000)}x`), { ok: false, code: 'invalid_value' });
+  assert.deepEqual(checkCommand(desc, new Map(), 'n', '12.5e2'), { ok: true, value: 1250 });
+  assert.ok(Date.now() - started < 500);
 });

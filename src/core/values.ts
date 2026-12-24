@@ -25,7 +25,7 @@ export type RejectCode =
 /** `value` is canonical (C-2); null for a trigger. */
 export type Checked = { readonly ok: true; readonly value: boolean | number | string | null } | { readonly ok: false; readonly code: RejectCode };
 
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
 const rejected = (code: RejectCode): Checked => ({ ok: false, code });
 
 function met(requires: Requires, values: ReadonlyMap<string, Value>): boolean {
