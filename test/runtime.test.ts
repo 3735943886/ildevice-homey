@@ -98,6 +98,7 @@ function rig() {
   const hub: Hub = new Hub({
     send: (command) => { const { topic, payload } = mapping.publication(command)!; fake.receive(topic, payload); },
     log: (...message) => log.push(message.join(' ')),
+    icon: (name) => `/icons/${name}.svg`,
   });
   const mapping = new TopicMapping('fake', (message) => hub.receive(message), (_, error) => { throw error; });
   const fake = new FakeProducer('fake', (publication: any) => mapping.receive(publication));
@@ -116,6 +117,8 @@ test('every simulated device pairs and needs nothing more', async () => {
   const { hub, fake, log, pair } = rig();
   fake.start();
   assert.equal(hub.pairList().length, 6);
+  // Each simulated device is a kind with an icon.
+  assert.deepEqual(hub.pairList().filter(({ icon }) => !icon?.match(/^\/icons\/[a-z-]+\.svg$/)), []);
   for (const { data } of hub.pairList()) {
     checkPlan(planHomey(hub.model.devices.get(data.id)!.desc));
     const homey = await pair(data.id);

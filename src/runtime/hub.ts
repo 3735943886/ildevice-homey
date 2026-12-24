@@ -1,7 +1,7 @@
 // An app's IL devices: the model, the paired Homey devices, pairing and Flow cards.
 // The app feeds `receive` and gives `send`.
-import { displayName, IlModel, type Command, type Device, type Message, type Prop, type Value } from '../core/index.ts';
-import { humanize, inLanguage, planHomey, propTexts, valueTexts, type CapabilityOptions, type PlanOptions } from '../homey/index.ts';
+import { displayName, IlModel, type Command, type Descriptor, type Device, type Message, type Prop, type Value } from '../core/index.ts';
+import { homeyIcon, humanize, inLanguage, planHomey, propTexts, valueTexts, type CapabilityOptions, type Plan, type PlanOptions } from '../homey/index.ts';
 import { Binding, explain } from './binding.ts';
 import type { FlowItem, HomeyDevice, HomeyFlow } from './sdk.ts';
 
@@ -9,6 +9,8 @@ export interface HubOptions extends PlanOptions {
   /** Takes a command to the producer; a rejection is shown to the user. */
   send(command: Command): void | Promise<void>;
   log?(...message: unknown[]): void;
+  /** Where the driver's assets hold an icon (`homeyIcon`'s names), e.g. `/icons/${name}.svg`; without, the driver's icon. */
+  icon?(name: string): string | undefined;
 }
 
 export interface PairEntry {
@@ -17,6 +19,7 @@ export interface PairEntry {
   class: string;
   capabilities: string[];
   capabilitiesOptions: Record<string, CapabilityOptions>;
+  icon?: string;
 }
 
 const matches = (query: string, ...texts: string[]): boolean => {
@@ -99,6 +102,7 @@ export class Hub {
         class: plan.class,
         capabilities: plan.capabilities.map(({ id }) => id),
         capabilitiesOptions: Object.fromEntries(plan.capabilities.map(({ id, options }) => [id, options])),
+        ...this.#icon(desc, plan),
       };
     });
   }
@@ -190,6 +194,12 @@ export class Hub {
     if (!homey || !this.#flow) return;
     this.#flow.getDeviceTriggerCard(card).trigger(homey, tokens, state)
       .catch((error: Error) => this.#log(`${device.desc.id}: ${card}: ${error.message}`));
+  }
+
+  #icon(desc: Descriptor, plan: Plan): { icon?: string } {
+    const name = homeyIcon(desc, plan);
+    const path = name === null ? undefined : this.#options.icon?.(name);
+    return path === undefined ? {} : { icon: path };
   }
 
   #log(...message: unknown[]): void {

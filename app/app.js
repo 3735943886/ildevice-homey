@@ -24,6 +24,8 @@ module.exports = class extends Homey.App {
         return this.link.send(command);
       },
       log: (...message) => this.log(...message),
+      // Material Design Icons in drivers/il/assets/icons (see SOURCE.json there).
+      icon: (name) => `/icons/${name}.svg`,
     });
     this.hub.registerFlow(this.homey.flow);
     await this.apply(this.connection()).catch((error) => this.log(error.message));

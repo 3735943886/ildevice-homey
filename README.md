@@ -56,3 +56,8 @@ every plan with `homey-lib`.
 `app/translations/`.
 The library holds no translations; an app gives them to it. Fix a name in ildevice-translations, then run
 `node tools/sync-translations.mjs`.
+
+The app's device icons in `app/drivers/il/assets/icons/` are from
+[Material Design Icons](https://github.com/Templarian/MaterialDesign-SVG) by Pictogrammers, unedited, under
+the Apache License 2.0 (see the `LICENSE` and `SOURCE.json` there). The app is distributed with them under
+GPL-3.0, which GPL-2.0-or-later allows.

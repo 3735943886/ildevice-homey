@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkCommand, parseDescriptor, type Value } from '../src/core/index.ts';
-import { HOMEY_CLASSES, hueSaturationToRgb, planHomey, rgbToHueSaturation, type HomeyValue, type Write } from '../src/homey/index.ts';
+import { HOMEY_CLASSES, HOMEY_ICONS, homeyIcon, hueSaturationToRgb, planHomey, rgbToHueSaturation, type HomeyValue, type Write } from '../src/homey/index.ts';
 import { checkPlan, checkValue, classes, ours } from './homey-lib.ts';
 import { spec, specFiles } from './spec.ts';
 
@@ -321,4 +322,25 @@ test('the set and the measured temperature of a group are one thermostat', () =>
     ['target_temperature.set_to', 'measure_temperature.now', 'measure_temperature.freezer']);
   // One that is not shown makes no pair.
   assert.deepEqual(idsOf({ set_to: target, now: { ...measured, category: 'diagnostic' } }), ['target_temperature.set_to']);
+});
+
+test('a device gets the icon of what it is, and the app ships every icon', () => {
+  const icon = (doc: object) => {
+    const desc = parseDescriptor({ il: 0, id: 'd', ...doc });
+    return homeyIcon(desc, planHomey(desc));
+  };
+  assert.equal(icon({ kind: 'washer', props: {} }), 'washing-machine');
+  assert.equal(icon({ kind: 'washer', class: 'dishwasher', props: {} }), 'dishwasher');
+  assert.equal(icon({ kind: 'clothing_care', props: {} }), 'hanger');
+  assert.equal(icon({ kind: 'dispenser', class: 'water_purifier', props: {} }), 'faucet');
+  assert.equal(icon({ props: { m: { type: 'binary', class: 'motion' }, t: { type: 'number', unit: '°C', class: 'temperature' } } }), 'motion-sensor');
+  assert.equal(icon({ props: { t: { type: 'number', unit: '°C', class: 'temperature' } } }), 'thermometer');
+  assert.equal(icon({ kind: 'robot_arm', props: {} }), null);
+  // Every class a device can have but `other` has one, and the app has its file.
+  const kinds = ['light', 'cover', 'lock', 'valve', 'siren', 'switch', 'climate', 'humidifier', 'fan', 'alarm', 'vacuum', 'washer',
+    'dryer', 'dishwasher', 'fridge', 'oven', 'microwave', 'cooktop', 'camera'];
+  for (const kind of kinds) assert.ok(icon({ kind, props: {} }), kind);
+  const dir = new URL('../app/drivers/il/assets/icons/', import.meta.url);
+  for (const name of HOMEY_ICONS) assert.ok(existsSync(new URL(`${name}.svg`, dir)), name);
+  assert.deepEqual(readdirSync(dir).filter((file) => file.endsWith('.svg')).map((file) => file.slice(0, -4)).sort(), [...HOMEY_ICONS].sort());
 });
