@@ -22,7 +22,7 @@
     "ko": "속성과 상태 이름을 ildevice-translations 카탈로그에서 가져와 Homey 언어에 따라 영어와 한국어로 표시. 기본으로 꺼진 속성은 기기에 넣지 않고 Flow 카드에만 둠. 세탁기·건조기처럼 코스로 동작하는 기기는 동작 중일 때만 켜진 것으로 표시. 희망 습도를 퍼센트로 제대로 표시. 브로커 주소를 mqtt:// 없이 써도 됨. 설정 화면이 휴대폰 폭에 맞게 표시됨."
   },
   "0.0.9": {
-    "en": "A device gets the icon of what it is (a washer, a light, a motion sensor and so on) when it is added. Long command values are checked quickly.",
-    "ko": "기기를 추가할 때 종류에 맞는 아이콘(세탁기, 조명, 동작 센서 등)을 붙임. 긴 명령 값도 빠르게 검사."
+    "en": "A device gets the icon of what it is (a washer, a light, a motion sensor and so on) when it is added. The settings page's Save button is on only when something changed, and says when it has saved. Long command values are checked quickly.",
+    "ko": "기기를 추가할 때 종류에 맞는 아이콘(세탁기, 조명, 동작 센서 등)을 붙임. 설정 화면의 저장 버튼은 바뀐 것이 있을 때만 켜지고, 저장되면 알려 줌. 긴 명령 값도 빠르게 검사."
   }
 }

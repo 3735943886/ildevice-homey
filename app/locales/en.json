@@ -25,6 +25,8 @@
       "note": "For example il, or il/tuya and il/thinq when each producer has its own, as in Home Assistant. One may not lie under another (il with il/tuya). A device belongs to its prefix: changing the prefix makes it a new device."
     },
     "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved ✓",
     "status": {
       "off": "Off",
       "clientConnected": "Broker __url__: connected",

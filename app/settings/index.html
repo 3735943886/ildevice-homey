@@ -27,7 +27,7 @@
     <p id="passwordNote"></p>
     <p><label><span data-i18n="prefixes.title"></span><br><textarea id="prefixes" rows="3" style="width:100%"></textarea></label></p>
     <p data-i18n="prefixes.note"></p>
-    <button id="save" class="homey-button-primary" data-i18n="save"></button>
+    <p><button id="save" class="homey-button-primary" data-i18n="save" disabled></button> <span id="saved" role="status"></span></p>
   </fieldset>
   <fieldset id="try" class="mode">
     <legend data-i18n="try.title"></legend>
@@ -59,6 +59,14 @@
       field('commands').textContent = commands(status);
       field('try').classList.toggle('on', c.mode !== 'none');
       showMode();
+      saved = form();
+      changed();
+    }
+    /** What the form says now; the save button is on only while it differs from what is saved. */
+    let saved = null;
+    const form = () => JSON.stringify([mode(), ...['url', 'host', 'port', 'username', 'password', 'prefixes'].map((id) => field(id).value)]);
+    function changed() {
+      field('save').disabled = form() === saved;
     }
     /** A demo lamp played by hand with mosquitto, for the saved connection (examples/mqtt-quickstart.md). */
     function commands({ connection: c, address }) {
@@ -107,14 +115,32 @@
       const refresh = () => Homey.api('GET', '/status', null, (error, status) => (error ? Homey.alert(error.message) : show(status)));
       refresh();
       for (const input of document.querySelectorAll('input[name=mode]')) input.addEventListener('change', showMode);
+      for (const input of document.querySelectorAll('input, textarea')) {
+        input.addEventListener('input', changed);
+        input.addEventListener('change', changed);
+      }
+      let hide;
       field('save').addEventListener('click', () => {
         const body = {
           mode: mode(), url: field('url').value, host: field('host').value, port: Number(field('port').value),
           username: field('username').value, password: field('password').value, prefixes: field('prefixes').value,
         };
+        const button = field('save');
+        button.disabled = true;
+        button.textContent = t('saving');
+        clearTimeout(hide);
+        field('saved').textContent = '';
         Homey.api('PUT', '/connection', body, (error, status) => {
-          if (error) Homey.alert(error.message);
+          button.textContent = t('save');
+          if (error) {
+            // Still what the user typed: they may correct it and save again.
+            Homey.alert(error.message);
+            changed();
+            return;
+          }
           if (status) show(status); else refresh();
+          field('saved').textContent = t('saved');
+          hide = setTimeout(() => { field('saved').textContent = ''; }, 3000);
         });
       });
     }

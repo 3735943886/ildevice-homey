@@ -25,6 +25,8 @@
       "note": "예: il, 또는 생산자마다 따로 쓰면 il/tuya와 il/thinq (Home Assistant와 같이). 한 접두사가 다른 접두사 아래에 있으면 안 됩니다(il과 il/tuya). 기기는 접두사에 속하므로, 접두사를 바꾸면 새 기기가 됩니다."
     },
     "save": "저장",
+    "saving": "저장 중…",
+    "saved": "저장됨 ✓",
     "status": {
       "off": "꺼짐",
       "clientConnected": "브로커 __url__: 연결됨",
