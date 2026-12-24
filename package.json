@@ -54,7 +54,7 @@
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.12",
     "aedes": "~2.1.0",
     "homey-lib": "^2.54.0",
     "mqtt": "^5.18.0",
