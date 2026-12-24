@@ -58,6 +58,6 @@
     "aedes": "~2.1.0",
     "homey-lib": "^2.54.0",
     "mqtt": "^5.18.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
