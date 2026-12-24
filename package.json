@@ -38,7 +38,7 @@
   },
   "peerDependencies": {
     "aedes": "~2.1.0",
-    "mqtt": "^5.17.0"
+    "mqtt": "^5.18.0"
   },
   "peerDependenciesMeta": {
     "aedes": {
@@ -57,7 +57,7 @@
     "@types/node": "^22.20.7",
     "aedes": "~2.1.0",
     "homey-lib": "^2.54.0",
-    "mqtt": "^5.17.0",
+    "mqtt": "^5.18.0",
     "typescript": "^7.0.2"
   }
 }
