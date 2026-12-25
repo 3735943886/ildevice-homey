@@ -229,7 +229,7 @@ test('Flow cards', async () => {
   const run = (card: string, args: object, state?: object) => flow.cards.get(card).run({ device, ...args }, state);
   await run('il_set', { property: { id: 'threshold' }, value: ' 150 ' });
   await run('il_set', { property: { id: 'ice_plus' }, value: 'Rapid' });
-  assert.deepEqual(flow.fired.map(({ card, tokens, state }) => [card, state.property, tokens.value]),
+  assert.deepEqual(flow.fired.filter(({ card }) => card === 'il_changed').map(({ card, tokens, state }) => [card, state.property, tokens.value]),
     [['il_changed', 'threshold', '150'], ['il_changed', 'ice_plus', 'rapid']]);
   assert.equal(await run('il_changed', { property: { id: 'threshold' } }, { property: 'threshold' }), true);
   assert.equal(await run('il_changed', { property: { id: 'eco' } }, { property: 'threshold' }), false);
@@ -251,10 +251,91 @@ test('Flow cards', async () => {
   assert.ok(!(await auto('il_set', 'property', '')).some(({ id }: any) => id === 'ring' || id === 'occupied'));
 });
 
+test('Flow cards by type of property', async () => {
+  const { fake, flow, pair } = rig();
+  fake.start();
+  const device = await pair('fake-fridge');
+  const card = (id: string) => flow.cards.get(id);
+  const run = (id: string, args: object, state?: object) => card(id).run({ device, ...args }, state);
+  const list = async (id: string, name = 'property', args: object = {}) => (await card(id).auto.get(name)('', { device, ...args })).map((item: any) => item.id);
+  const last = (id: string) => flow.fired.filter((each) => each.card === id).at(-1)!;
+
+  await run('il_switch_to', { property: { id: 'eco' }, state: 'off' });
+  assert.equal(await run('il_switched', { property: { id: 'eco' }, state: 'off' }, last('il_switched').state), true);
+  assert.equal(await run('il_switched', { property: { id: 'eco' }, state: 'on' }, last('il_switched').state), false);
+  assert.equal(await run('il_switched', { property: { id: 'door' }, state: 'off' }, last('il_switched').state), false);
+  assert.equal(await run('il_is_on', { property: { id: 'eco' } }), false);
+
+  const ice = { id: 'ice_plus' };
+  await run('il_choose', { property: ice, value: { id: 'rapid' } });
+  assert.deepEqual(last('il_became').tokens, { value: 'rapid', previous: 'off' });
+  for (const [value, expected] of [['', true], ['rapid', true], ['on', false]]) {
+    assert.equal(await run('il_became', { property: ice, value: { id: value } }, last('il_became').state), expected);
+  }
+  assert.equal(await run('il_option_is', { property: ice, value: { id: 'rapid' } }), true);
+
+  const threshold = { id: 'threshold' };
+  const crossed = (id: string, value: number) => run(id, { property: threshold, value }, last(id).state);
+  await run('il_set_number', { property: threshold, value: 150 }); // from 100
+  assert.deepEqual(last('il_number_changed').tokens, { value: 150, previous: 100 });
+  assert.deepEqual([await crossed('il_rose', 99), await crossed('il_rose', 100), await crossed('il_rose', 149), await crossed('il_rose', 150)], [false, true, true, false]);
+  assert.ok(!flow.fired.some(({ card: id }) => id === 'il_fell'));
+  assert.deepEqual([await run('il_above', { property: threshold, value: 149 }), await run('il_above', { property: threshold, value: 150 })], [true, false]);
+  await run('il_set_number', { property: threshold, value: 100 });
+  assert.deepEqual([await crossed('il_fell', 100), await crossed('il_fell', 101), await crossed('il_fell', 150), await crossed('il_fell', 151)], [false, true, true, false]);
+  await assert.rejects(run('il_set_number', { property: { id: 'fridge_target' }, value: 99 }), /out of range/);
+
+  assert.deepEqual(await list('il_switched'), ['door', 'express_freeze', 'eco']);
+  assert.deepEqual(await list('il_switch_to'), ['express_freeze', 'eco']);
+  assert.ok((await list('il_rose')).includes('filter') && !(await list('il_set_number')).includes('filter'));
+  assert.deepEqual(await list('il_became', 'value', { property: ice }), ['', 'off', 'on', 'rapid']);
+  assert.deepEqual(await list('il_choose', 'value', { property: ice }), ['off', 'on', 'rapid']);
+  assert.deepEqual(await list('il_choose', 'value'), [], 'no property chosen yet');
+});
+
+test('Flow cards for online and offline', async () => {
+  const flow = new FakeFlow();
+  const hub = new Hub({ send() {} });
+  hub.registerFlow(flow);
+  const heard = () => flow.fired.splice(0).map(({ card }) => card).filter((card) => card.endsWith('connected'));
+  const say = (id: string, value: boolean) => hub.receive({ msg: 'value', id, prop: 'available', value });
+  const presence = (online: boolean) => hub.receive({ msg: 'presence', source: 's', online });
+  for (const id of ['own', 'plain', 'down']) {
+    hub.receive({ msg: 'descriptor', descriptor: { il: 0, id, source: 's', props: { power: { type: 'binary' },
+      ...(id !== 'plain' && { available: { type: 'binary', role: 'available' } }) } } });
+    await hub.attach(new FakeHomey(id, hub.pairList().find(({ data }) => data.id === id)));
+  }
+  say('own', true);
+  say('down', false);
+  presence(true);
+  assert.deepEqual(heard(), [], 'what is said first is no change');
+  const online = (id: string) => flow.cards.get('il_is_online').run({ device: { getData: () => ({ id }) } });
+  assert.deepEqual([await online('own'), await online('plain'), await online('down')], [true, true, false]);
+  say('down', true);
+  assert.deepEqual(heard(), ['il_connected']);
+  say('down', false);
+  assert.deepEqual(heard(), ['il_disconnected']);
+  presence(false);
+  assert.deepEqual(heard(), ['il_disconnected', 'il_disconnected'], 'not the one that was offline already');
+  presence(true);
+  assert.deepEqual(heard(), ['il_connected', 'il_connected']);
+
+  const late = new FakeFlow();
+  const other = new Hub({ send() {} });
+  other.registerFlow(late);
+  other.receive({ msg: 'descriptor', descriptor: { il: 0, id: 'plain', source: 's', props: { power: { type: 'binary' } } } });
+  await other.attach(new FakeHomey('plain'));
+  other.receive({ msg: 'presence', source: 's', online: false });
+  assert.deepEqual(late.fired, [], 'offline since before the start');
+  other.receive({ msg: 'presence', source: 's', online: true });
+  assert.deepEqual(late.fired.map(({ card }) => card), ['il_connected']);
+});
+
 test('the Flow definitions are the cards the hub registers', () => {
   const { flow } = rig();
   const definitions = JSON.parse(readFileSync(new URL('../flow/flow.json', import.meta.url), 'utf8'));
   const all = [...definitions.triggers, ...definitions.conditions, ...definitions.actions];
+  assert.equal(new Set(all.map(({ id }) => id)).size, all.length);
   assert.deepEqual(all.map(({ id }) => id).sort(), [...flow.cards.keys()].sort());
   for (const card of all) {
     const auto = card.args.filter(({ type }: any) => type === 'autocomplete').map(({ name }: any) => name);

@@ -108,6 +108,330 @@
           }
         }
       ]
+    },
+    {
+      "id": "il_switched",
+      "title": {
+        "en": "A property turned on or off",
+        "ko": "속성이 켜지거나 꺼짐"
+      },
+      "titleFormatted": {
+        "en": "[[property]] turned [[state]]",
+        "ko": "[[property]]: [[state]](으)로 바뀜"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "dropdown",
+          "name": "state",
+          "title": {
+            "en": "State",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "title": {
+                "en": "On",
+                "ko": "켜짐"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "ko": "꺼짐"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il_became",
+      "title": {
+        "en": "An option changed to a value",
+        "ko": "선택값이 특정 값으로 바뀜"
+      },
+      "titleFormatted": {
+        "en": "[[property]] changed to [[value]]",
+        "ko": "[[property]]: [[value]](으)로 바뀜"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "autocomplete",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "string",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "example": {
+            "en": "cool"
+          }
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "title": {
+            "en": "Previous value",
+            "ko": "이전 값"
+          },
+          "example": {
+            "en": "auto"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_number_changed",
+      "title": {
+        "en": "A number changed",
+        "ko": "숫자 값이 바뀜"
+      },
+      "titleFormatted": {
+        "en": "The number [[property]] changed",
+        "ko": "[[property]] 숫자 값이 바뀜"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "example": 21.5
+        },
+        {
+          "name": "previous",
+          "type": "number",
+          "title": {
+            "en": "Previous value",
+            "ko": "이전 값"
+          },
+          "example": 21
+        }
+      ]
+    },
+    {
+      "id": "il_rose",
+      "title": {
+        "en": "A number rose above a value",
+        "ko": "숫자 값이 기준보다 높아짐"
+      },
+      "titleFormatted": {
+        "en": "[[property]] rose above [[value]]",
+        "ko": "[[property]]: [[value]]보다 높아짐"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "step": 0.01
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "example": 21.5
+        },
+        {
+          "name": "previous",
+          "type": "number",
+          "title": {
+            "en": "Previous value",
+            "ko": "이전 값"
+          },
+          "example": 21
+        }
+      ]
+    },
+    {
+      "id": "il_fell",
+      "title": {
+        "en": "A number fell below a value",
+        "ko": "숫자 값이 기준보다 낮아짐"
+      },
+      "titleFormatted": {
+        "en": "[[property]] fell below [[value]]",
+        "ko": "[[property]]: [[value]]보다 낮아짐"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "step": 0.01
+        }
+      ],
+      "tokens": [
+        {
+          "name": "value",
+          "type": "number",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "example": 21.5
+        },
+        {
+          "name": "previous",
+          "type": "number",
+          "title": {
+            "en": "Previous value",
+            "ko": "이전 값"
+          },
+          "example": 21
+        }
+      ]
+    },
+    {
+      "id": "il_connected",
+      "title": {
+        "en": "The device came online",
+        "ko": "기기가 온라인이 됨"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        }
+      ]
+    },
+    {
+      "id": "il_disconnected",
+      "title": {
+        "en": "The device went offline",
+        "ko": "기기가 오프라인이 됨"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        }
+      ]
     }
   ],
   "conditions": [
@@ -150,6 +474,135 @@
             "en": "Value",
             "ko": "값"
           }
+        }
+      ]
+    },
+    {
+      "id": "il_is_on",
+      "title": {
+        "en": "A property !{{is|isn't}} on",
+        "ko": "속성이 !{{켜져 있음|꺼져 있음}}"
+      },
+      "titleFormatted": {
+        "en": "[[property]] !{{is|isn't}} on",
+        "ko": "[[property]]: !{{켜져 있음|꺼져 있음}}"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_option_is",
+      "title": {
+        "en": "An option !{{is|isn't}} a value",
+        "ko": "선택값이 !{{같음|같지 않음}}"
+      },
+      "titleFormatted": {
+        "en": "[[property]] !{{is|isn't}} set to [[value]]",
+        "ko": "[[property]] 선택값이 [[value]]와 !{{같음|같지 않음}}"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "autocomplete",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_above",
+      "title": {
+        "en": "A number !{{is|isn't}} above a value",
+        "ko": "숫자 값이 기준보다 !{{높음|높지 않음}}"
+      },
+      "titleFormatted": {
+        "en": "[[property]] !{{is|isn't}} above [[value]]",
+        "ko": "[[property]]: [[value]]보다 !{{높음|높지 않음}}"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "step": 0.01
+        }
+      ]
+    },
+    {
+      "id": "il_is_online",
+      "title": {
+        "en": "The device !{{is|isn't}} online",
+        "ko": "기기가 !{{온라인임|온라인이 아님}}"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
         }
       ]
     }
@@ -224,6 +677,145 @@
             "en": "Button",
             "ko": "버튼"
           }
+        }
+      ]
+    },
+    {
+      "id": "il_switch_to",
+      "title": {
+        "en": "Turn a property on or off",
+        "ko": "속성 켜기 또는 끄기"
+      },
+      "titleFormatted": {
+        "en": "Turn [[property]] [[state]]",
+        "ko": "[[property]] [[state]]"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "dropdown",
+          "name": "state",
+          "title": {
+            "en": "State",
+            "ko": "상태"
+          },
+          "values": [
+            {
+              "id": "on",
+              "title": {
+                "en": "On",
+                "ko": "켜기"
+              }
+            },
+            {
+              "id": "off",
+              "title": {
+                "en": "Off",
+                "ko": "끄기"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il_choose",
+      "title": {
+        "en": "Choose an option",
+        "ko": "선택값 고르기"
+      },
+      "titleFormatted": {
+        "en": "Set [[property]] to the option [[value]]",
+        "ko": "[[property]] 선택값을 [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "autocomplete",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          }
+        }
+      ]
+    },
+    {
+      "id": "il_set_number",
+      "title": {
+        "en": "Set a number",
+        "ko": "숫자 값 설정"
+      },
+      "titleFormatted": {
+        "en": "Set the number [[property]] to [[value]]",
+        "ko": "[[property]] 숫자 값을 [[value]](으)로 설정"
+      },
+      "args": [
+        {
+          "type": "device",
+          "name": "device",
+          "filter": "driver_id=il"
+        },
+        {
+          "type": "autocomplete",
+          "name": "property",
+          "title": {
+            "en": "Property",
+            "ko": "속성"
+          },
+          "placeholder": {
+            "en": "Property",
+            "ko": "속성"
+          }
+        },
+        {
+          "type": "number",
+          "name": "value",
+          "title": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "placeholder": {
+            "en": "Value",
+            "ko": "값"
+          },
+          "step": 0.01
         }
       ]
     }

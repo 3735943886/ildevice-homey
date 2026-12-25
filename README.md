@@ -24,6 +24,9 @@ Some notes on the mapping:
 - `config` properties come last on the device. Properties that are `diagnostic`, or not enabled by
   default, are left out. Their Flow cards still list them.
 - Events are Flow triggers only, and images are not shown.
+- Flow cards go by the type of a property (on/off, option, number), not by the kind of device, so a new device
+  needs no new card. The device says which properties and options a card lists.
+- A device's first report after a start triggers no Flow, nor does it count as coming online or going offline.
 - A capability added later comes last, because moving one would remove others with their Flows and
   Insights.
 - Names of properties and their values come from catalogs that the app passes in (`translations`,

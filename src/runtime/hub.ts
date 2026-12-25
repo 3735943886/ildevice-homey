@@ -1,6 +1,6 @@
 // An app's IL devices: the model, the paired Homey devices, pairing and Flow cards.
 // The app feeds `receive` and gives `send`.
-import { displayName, IlModel, type Command, type Descriptor, type Device, type Message, type Prop, type Value } from '../core/index.ts';
+import { availabilityProp, displayName, IlModel, type Command, type Descriptor, type Device, type Message, type Prop, type Value } from '../core/index.ts';
 import { homeyIcon, humanize, inLanguage, planHomey, propTexts, valueTexts, type CapabilityOptions, type Plan, type PlanOptions } from '../homey/index.ts';
 import { Binding, explain } from './binding.ts';
 import type { FlowItem, HomeyDevice, HomeyFlow } from './sdk.ts';
@@ -34,6 +34,10 @@ export class Hub {
   #flow: HomeyFlow | null = null;
   /** The last value of each property: the first one after a start is no change. */
   #last = new Map<string, Map<string, Value>>();
+  /** Sources whose presence is known. */
+  #sources = new Set<string>();
+  /** What is received now can only say how a device is, not that it came online or went offline. */
+  #baseline = false;
 
   constructor(options: HubOptions) {
     this.#options = options;
@@ -48,9 +52,14 @@ export class Hub {
       },
       changed: (device, prop, value) => {
         this.#bindings.get(device.desc.id)?.changed(prop);
-        if (value !== null) this.#trigger(device, prop, value);
+        if (value === null) return;
+        if (availabilityProp(device.desc)?.name === prop.name && !this.#last.get(device.desc.id)?.has(prop.name)) this.#baseline = true;
+        this.#trigger(device, prop, value);
       },
-      available: (device) => void this.#bindings.get(device.desc.id)?.sync(),
+      available: (device, available) => {
+        void this.#bindings.get(device.desc.id)?.sync();
+        if (!this.#baseline) this.#fire(available ? 'il_connected' : 'il_disconnected', device, {}, {});
+      },
       event: (device, prop, kind, data) => this.#fire('il_event', device, { event: prop.name, kind },
         { kind, data: Object.keys(data).length > 0 ? JSON.stringify(data) : '' }),
       rejected: (device, { prop, code, reason }) => {
@@ -61,6 +70,8 @@ export class Hub {
   }
 
   receive(message: Message): void {
+    this.#baseline = message.msg === 'descriptor' || (message.msg === 'presence' && !this.#sources.has(message.source));
+    if (message.msg === 'presence') this.#sources.add(message.source);
     this.model.receive(message);
   }
 
@@ -118,10 +129,17 @@ export class Hub {
       const device = this.#of(args);
       return device === undefined ? [] : [...device.desc.props.values()]
         .filter(accept)
-        .map((prop) => ({ id: prop.name, name: inLanguage(propTexts(device.desc, prop, translations), language), description: prop.name }))
+        .map((prop) => ({ id: prop.name, name: inLanguage(propTexts(device.desc, prop, translations), language), description: prop.unit === null ? prop.name : `${prop.name} (${prop.unit})` }))
         .filter(({ id, name }) => matches(query, id, name));
     };
     const valued = (prop: Prop): boolean => !['trigger', 'event', 'image'].includes(prop.type);
+
+    const choices = (of: 'event' | 'property', any: boolean) => async (query: string, args: any): Promise<FlowItem[]> => {
+      const desc = this.#of(args)?.desc;
+      const prop = desc?.props.get(args[of]?.id);
+      const items = desc && prop ? prop.options.map((id) => ({ id, name: inLanguage(valueTexts(desc, prop, id, translations), language) })) : [];
+      return [...(any ? [{ id: '', name: 'Any' }] : []), ...items].filter(({ id, name }) => matches(query, id, name));
+    };
 
     const changed = flow.getDeviceTriggerCard('il_changed');
     changed.registerArgumentAutocompleteListener('property', props(valued));
@@ -129,12 +147,7 @@ export class Hub {
 
     const event = flow.getDeviceTriggerCard('il_event');
     event.registerArgumentAutocompleteListener('event', props((prop) => prop.type === 'event'));
-    event.registerArgumentAutocompleteListener('kind', async (query, args) => {
-      const desc = this.#of(args)?.desc;
-      const prop = desc?.props.get(args.event?.id);
-      const kinds = desc && prop ? prop.options.map((id) => ({ id, name: inLanguage(valueTexts(desc, prop, id, translations), language) })) : [];
-      return [{ id: '', name: 'Any' }, ...kinds].filter(({ id, name }) => matches(query, id, name));
-    });
+    event.registerArgumentAutocompleteListener('kind', choices('event', true));
     event.registerRunListener(async (args, state) => args.event.id === state.event && (args.kind.id === '' || args.kind.id === state.kind));
 
     const is = flow.getConditionCard('il_is');
@@ -153,6 +166,65 @@ export class Hub {
       const prop = device?.desc.props.get(args.property.id);
       await this.#act(args, args.property.id, device && prop ? typed(device, prop, args.value) : args.value);
     });
+
+    // Cards for one type of property, whose values are chosen or numbers instead of typed text.
+    const ofType = (type: Prop['type'], writable = false) => props((prop) => prop.type === type && (prop.writable || !writable));
+    const current = (args: any): Value | undefined => this.#of(args)?.values.get(args.property.id);
+
+    const switched = flow.getDeviceTriggerCard('il_switched');
+    switched.registerArgumentAutocompleteListener('property', ofType('binary'));
+    switched.registerRunListener(async (args, state) => args.property.id === state.property && (args.state === 'on') === state.value);
+
+    const became = flow.getDeviceTriggerCard('il_became');
+    became.registerArgumentAutocompleteListener('property', ofType('select'));
+    became.registerArgumentAutocompleteListener('value', choices('property', true));
+    became.registerRunListener(async (args, state) => args.property.id === state.property && (args.value.id === '' || args.value.id === state.value));
+
+    const number = flow.getDeviceTriggerCard('il_number_changed');
+    number.registerArgumentAutocompleteListener('property', ofType('number'));
+    number.registerRunListener(async (args, state) => args.property.id === state.property);
+
+    // Only on crossing the value, not on every change beyond it.
+    const rose = flow.getDeviceTriggerCard('il_rose');
+    rose.registerArgumentAutocompleteListener('property', ofType('number'));
+    rose.registerRunListener(async (args, state) => args.property.id === state.property && state.previous <= args.value && state.value > args.value);
+    const fell = flow.getDeviceTriggerCard('il_fell');
+    fell.registerArgumentAutocompleteListener('property', ofType('number'));
+    fell.registerRunListener(async (args, state) => args.property.id === state.property && state.previous >= args.value && state.value < args.value);
+
+    // These run for every Flow of the device; getting them here shows a missing definition at the start.
+    for (const id of ['il_connected', 'il_disconnected']) flow.getDeviceTriggerCard(id);
+
+    const isOn = flow.getConditionCard('il_is_on');
+    isOn.registerArgumentAutocompleteListener('property', ofType('binary'));
+    isOn.registerRunListener(async (args) => current(args) === true);
+
+    const optionIs = flow.getConditionCard('il_option_is');
+    optionIs.registerArgumentAutocompleteListener('property', ofType('select'));
+    optionIs.registerArgumentAutocompleteListener('value', choices('property', false));
+    optionIs.registerRunListener(async (args) => current(args) === args.value.id);
+
+    const above = flow.getConditionCard('il_above');
+    above.registerArgumentAutocompleteListener('property', ofType('number'));
+    above.registerRunListener(async (args) => {
+      const value = current(args);
+      return typeof value === 'number' && value > args.value;
+    });
+
+    flow.getConditionCard('il_is_online').registerRunListener(async (args) => this.#of(args)?.available === true);
+
+    const turn = flow.getActionCard('il_switch_to');
+    turn.registerArgumentAutocompleteListener('property', ofType('binary', true));
+    turn.registerRunListener((args) => this.#act(args, args.property.id, args.state === 'on'));
+
+    const choose = flow.getActionCard('il_choose');
+    choose.registerArgumentAutocompleteListener('property', ofType('select', true));
+    choose.registerArgumentAutocompleteListener('value', choices('property', false));
+    choose.registerRunListener((args) => this.#act(args, args.property.id, args.value.id));
+
+    const setNumber = flow.getActionCard('il_set_number');
+    setNumber.registerArgumentAutocompleteListener('property', ofType('number', true));
+    setNumber.registerRunListener((args) => this.#act(args, args.property.id, args.value));
 
     const press = flow.getActionCard('il_press');
     press.registerArgumentAutocompleteListener('property', props((prop) => prop.type === 'trigger'));
@@ -186,7 +258,15 @@ export class Hub {
     this.#last.set(id, last);
     const before = last.get(prop.name);
     last.set(prop.name, value);
-    if (before !== undefined && before !== value) this.#fire('il_changed', device, { property: prop.name }, { value: String(value) });
+    if (before === undefined || before === value) return;
+    this.#fire('il_changed', device, { property: prop.name }, { value: String(value) });
+    const [state, tokens] = [{ property: prop.name, value, previous: before }, { value, previous: before }];
+    if (prop.type === 'binary') this.#fire('il_switched', device, state, {});
+    else if (prop.type === 'select') this.#fire('il_became', device, state, tokens);
+    else if (prop.type === 'number') {
+      this.#fire('il_number_changed', device, state, tokens);
+      this.#fire(value > before ? 'il_rose' : 'il_fell', device, state, tokens);
+    }
   }
 
   #fire(card: string, device: Device, state: object, tokens: object): void {
