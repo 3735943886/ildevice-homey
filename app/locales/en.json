@@ -46,6 +46,7 @@
   },
   "pair": {
     "notConfigured": "Set up where devices come from on the app's settings page first.",
-    "none": "No devices yet. Check the connection and topic prefixes on the app's settings page, and that your producers are running."
+    "none": "No devices yet. Check the connection and topic prefixes on the app's settings page, and that your producers are running.",
+    "noneOfKind": "No new devices of this kind. “Any IL device” lists every device not added yet, of any kind."
   }
 }

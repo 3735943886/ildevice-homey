@@ -26,7 +26,7 @@
     "ko": "기기를 추가할 때 종류에 맞는 아이콘(세탁기, 조명, 동작 센서 등)을 붙임. 설정 화면의 저장 버튼은 바뀐 것이 있을 때만 켜지고, 저장되면 알려 줌. 긴 명령 값도 빠르게 검사."
   },
   "0.0.10": {
-    "en": "More Flow cards: a property turned on or off, an option changed to a value, a number changed, rose above or fell below a value, the device came online or went offline; conditions for each; actions that switch, choose an option from a list or set a number. Earlier cards work as before.",
-    "ko": "Flow 카드 추가: 속성이 켜지거나 꺼짐, 선택값이 특정 값으로 바뀜, 숫자 값이 바뀌거나 기준보다 높아지거나 낮아짐, 기기가 온라인 또는 오프라인이 됨. 켜짐·선택값·숫자·온라인 조건과, 켜고 끄기·목록에서 선택값 고르기·숫자 설정 동작도 추가. 기존 카드는 그대로 동작."
+    "en": "More Flow cards: a property turned on or off, an option changed to a value, a number changed, rose above or fell below a value, the device came online or went offline; conditions for each; actions that switch, choose an option from a list or set a number. Earlier cards work as before. Devices are added by kind (a light, a washer, a sensor and so on), or from the list of all. Devices already added stay as they are.",
+    "ko": "Flow 카드 추가: 속성이 켜지거나 꺼짐, 선택값이 특정 값으로 바뀜, 숫자 값이 바뀌거나 기준보다 높아지거나 낮아짐, 기기가 온라인 또는 오프라인이 됨. 켜짐·선택값·숫자·온라인 조건과, 켜고 끄기·목록에서 선택값 고르기·숫자 설정 동작도 추가. 기존 카드는 그대로 동작. 기기를 종류별(조명, 세탁기, 센서 등)로 추가하거나 전체 목록에서 추가. 이미 추가한 기기는 그대로 유지."
   }
 }

@@ -65,8 +65,8 @@
     {
       "id": "il",
       "name": {
-        "en": "IL device",
-        "ko": "IL 기기"
+        "en": "Any IL device",
+        "ko": "모든 IL 기기"
       },
       "class": "other",
       "platforms": [

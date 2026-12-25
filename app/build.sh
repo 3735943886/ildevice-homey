@@ -20,7 +20,19 @@ const app = read(OUT + "/package.json");
 app.dependencies = Object.fromEntries(["aedes", "mqtt"].map((name) => [name, library.peerDependencies[name]]));
 fs.writeFileSync(OUT + "/package.json", JSON.stringify(app, null, 2) + "\n");
 const capabilities = Object.fromEntries(fs.readdirSync("capabilities").map((file) => [file.slice(0, -5), read("capabilities/" + file)]));
-fs.writeFileSync(OUT + "/app.json", JSON.stringify({ ...read("app/app.base.json"), capabilities, flow: read("flow/flow.json") }, null, 2) + "\n");
+// A driver for each kind of device in drivers.json: the `il` driver with a name, a picture and a pairing list of its own.
+const base = read("app/app.base.json"), [il] = base.drivers, kinds = read("app/drivers.json");
+const own = (id, value) => JSON.parse(JSON.stringify(value).replaceAll("/drivers/il/", `/drivers/${id}/`));
+for (const [id, { name, classes, icon }] of Object.entries(kinds)) {
+  const dir = `${OUT}/drivers/${id}`;
+  base.drivers.push({ ...own(id, il), id, name, class: classes[0] });
+  for (const file of ["device", "driver"]) fs.writeFileSync(`${dir}/${file}.js`, `"use strict";\nmodule.exports = require("../il/${file}.js");\n`);
+  // Homey looks for icons in the assets of the driver of the device.
+  fs.cpSync(`${OUT}/drivers/il/assets/icons`, `${dir}/assets/icons`, { recursive: true });
+  fs.copyFileSync(`${dir}/assets/icons/${icon}.svg`, `${dir}/assets/icon.svg`);
+}
+const flow = JSON.parse(JSON.stringify(read("flow/flow.json")).replaceAll("driver_id=il", "driver_id=" + base.drivers.map(({ id }) => id).join("|")));
+fs.writeFileSync(OUT + "/app.json", JSON.stringify({ ...base, capabilities, flow }, null, 2) + "\n");
 '
 (cd "$out" && npm install --omit=dev --no-audit --no-fund --silent)
 # The library, where Node looks for it; copied, because a linked directory is not packed.

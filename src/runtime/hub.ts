@@ -103,9 +103,12 @@ export class Hub {
     this.#bindings.delete(id);
   }
 
-  /** For `onPairListDevices`; Homey leaves out what is paired already. */
+  /**
+   * For `onPairListDevices`. Leaves out what is paired already: Homey does so only for the same driver, and
+   * a device paired by two drivers would be two devices of one key.
+   */
   pairList(): PairEntry[] {
-    return [...this.model.devices.values()].map(({ desc }) => {
+    return [...this.model.devices.values()].filter(({ desc }) => !this.#bindings.has(desc.id)).map(({ desc }) => {
       const plan = planHomey(desc, this.#options);
       return {
         name: displayName(desc),

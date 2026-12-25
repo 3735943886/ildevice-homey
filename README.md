@@ -39,6 +39,41 @@ broker or is the broker, and which topic prefixes it reads. Each prefix is mappe
 device's key is `<prefix>/<id>`. The settings page also shows `mosquitto_pub` commands to try it with
 a demo lamp.
 
+### Supported devices
+
+Any device with an IL descriptor. These kinds have an entry of their own when adding a device:
+
+| device | IL `kind` | Homey class |
+|---|---|---|
+| Light | `light` | `light` |
+| Switch or plug | `switch`, or no kind with a switch | `socket` |
+| Curtain or blind | `cover` | `windowcoverings`, `curtain`, `blinds` |
+| Garage door or gate | `cover` of class `garage_door` or `gate` | `garagedoor` |
+| Door lock | `lock` | `lock` |
+| Sensor | no kind, only readings | `sensor` |
+| Thermostat | `climate` | `thermostat` |
+| Air conditioner | `climate` of class `air_conditioner` | `airconditioning` |
+| Fan | `fan` | `fan` |
+| Air purifier | `fan` of class `air_purifier` | `airpurifier` |
+| Humidifier or dehumidifier | `humidifier` | `humidifier`, `dehumidifier` |
+| Washing machine | `washer` | `washer` |
+| Tumble dryer | `dryer` | `dryer` |
+| Dishwasher | `dishwasher` | `dishwasher` |
+| Refrigerator | `fridge` | `fridge` |
+| Oven | `oven` | `oven` |
+| Microwave | `microwave` | `microwave` |
+| Cooktop | `cooktop` | `cooktop` |
+| Water purifier | `dispenser` of class `water_purifier` | `waterpurifier` |
+| Robot vacuum | `vacuum` | `vacuumcleaner` |
+| Water valve | `valve` | `watervalve` |
+| Siren | `siren` | `siren` |
+| Alarm system | `alarm` | `homealarm` |
+| Any IL device | every kind, also those not above (a camera's pictures are not shown) | by the descriptor |
+
+The entries come from `app/drivers.json`, from which `app/build.sh` makes a driver each. They share all code with
+the `il` driver and differ in name, picture and what the pairing list shows. A driver's id must not change, because
+paired devices belong to it. After adding one, run `node tools/driver-images.mjs`.
+
 ```sh
 app/build.sh <directory outside this repository>   # then, in that directory: homey app install
 ```
@@ -63,4 +98,4 @@ The library holds no translations; an app gives them to it. Fix a name in ildevi
 The app's device icons in `app/drivers/il/assets/icons/` are from
 [Material Design Icons](https://github.com/Templarian/MaterialDesign-SVG) by Pictogrammers, unedited, under
 the Apache License 2.0 (see the `LICENSE` and `SOURCE.json` there). The app is distributed with them under
-GPL-3.0, which GPL-2.0-or-later allows.
+GPL-3.0, which GPL-2.0-or-later allows. The driver images of `app/drivers.json` are drawn from them.
