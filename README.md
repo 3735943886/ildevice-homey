@@ -70,7 +70,8 @@ Any device with an IL descriptor. These kinds have an entry of their own when ad
 | Alarm system | `alarm` | `homealarm` |
 | Any IL device | every kind, also those not above (a camera's pictures are not shown) | by the descriptor |
 
-The entries come from `app/drivers.json`, from which `app/build.sh` makes a driver each. They share all code with
+The entries come from `app/drivers.json`, from which `tools/app-json.mjs` makes a driver each; another app on this
+library can use it too, with only the kinds it has. They share all code with
 the `il` driver and differ in name, picture and what the pairing list shows. A driver's id must not change, because
 paired devices belong to it. After adding one, run `node tools/driver-images.mjs`.
 
