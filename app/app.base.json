@@ -10,8 +10,8 @@
     "en": "IL Device"
   },
   "description": {
-    "en": "Devices that describe themselves, at home in Homey",
-    "ko": "스스로를 설명하는 기기를 Homey에서 그대로"
+    "en": "Publish a device in readable JSON, and it appears",
+    "ko": "읽을 수 있는 JSON으로 기기를 발행하면, 바로 나타납니다"
   },
   "category": [
     "tools"
